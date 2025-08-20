@@ -2,7 +2,7 @@
   "name": "budget-app",
   "version": "0.0.1",
   "description": "A budgeting app for myself",
-  "productName": "Quasar App",
+  "productName": "dev.budget.app",
   "author": "joseph_mbugua <josephmbugua200@gmail.com>",
   "type": "module",
   "private": true,
