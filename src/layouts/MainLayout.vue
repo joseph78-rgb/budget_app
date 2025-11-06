@@ -1,36 +1,79 @@
 <template>
-  <q-layout view="hHh lpR fFf">
+  <div>
+    <q-layout view="hhh Lpr Fff" q-mini-drawer-hide class="bg-teal-6">
 
-    <q-header class="bg-primary text-white">
-      <q-toolbar>
-        <q-toolbar-title class="text-center">
-          Budget
-        </q-toolbar-title>
+      <q-drawer v-model="drawer" show-if-above :width="200" :breakpoint="599" :overlay="false"
+        class="bg-teal-6 text-grey-5">
+        <q-scroll-area class="fit">
+          <q-list padding class="menu-list">
+            <q-item clickable v-ripple>
+              <q-item-section avatar>
+                <q-icon name="account_balance_wallet" />
+              </q-item-section>
 
-        <q-btn dense flat round icon="menu" @click="toggleRightDrawer" />
-      </q-toolbar>
-    </q-header>
+              <q-item-section>
+                Budget
+              </q-item-section>
+            </q-item>
 
-    <q-drawer show-if-above v-model="rightDrawerOpen" side="right" bordered>
-      <!-- drawer content -->
-    </q-drawer>
+            <q-item active clickable v-ripple>
+              <q-item-section avatar>
+                <q-icon name="star" />
+              </q-item-section>
 
-    <q-page-container>
-      <router-view />
-    </q-page-container>
+              <q-item-section>
+                Starred
+              </q-item-section>
+            </q-item>
 
-    <PageFooter></PageFooter>
+            <q-item clickable v-ripple>
+              <q-item-section avatar>
+                <q-icon name="settings" />
+              </q-item-section>
 
-  </q-layout>
+              <q-item-section>
+                Settings
+              </q-item-section>
+            </q-item>
+
+            <q-item clickable v-ripple>
+              <q-item-section avatar>
+                <q-icon name="account_circle" />
+              </q-item-section>
+
+              <q-item-section>
+                Account
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-scroll-area>
+      </q-drawer>
+
+      <q-page-container>
+        <router-view />
+      </q-page-container>
+
+      <q-footer elevated class="lt-sm">
+        <PageFooter />
+      </q-footer>
+    </q-layout>
+  </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import PageFooter from '../components/PageFooter.vue'
-const rightDrawerOpen = ref(false)
+import { useQuasar } from 'quasar';
+import PageFooter from 'src/components/PageFooter.vue';
+import { computed } from 'vue';
 
-
-function toggleRightDrawer() {
-  rightDrawerOpen.value = !rightDrawerOpen.value
-}
+const $q = useQuasar()
+const drawer = computed(() => $q.screen.gt.xs)
 </script>
+
+<style lang="sass" scoped>
+.menu-list .q-item
+  border-radius: 0 32px 32px 0
+
+.q-router-link--active
+  color: white
+
+</style>
