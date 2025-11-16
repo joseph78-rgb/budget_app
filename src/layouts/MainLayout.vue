@@ -2,11 +2,12 @@
   <div>
     <q-layout view="hhh Lpr Fff" q-mini-drawer-hide class="bg-teal-6">
 
-      <q-drawer v-model="drawer" show-if-above :width="200" :breakpoint="599" :overlay="false"
+      <q-drawer v-model="drawer" :width="200" :overlay="false" :behavior="$q.screen.width < 600 ? 'mobile' : 'desktop'"
         class="bg-teal-6 text-grey-5">
+
         <q-scroll-area class="fit">
           <q-list padding class="menu-list">
-            <q-item clickable v-ripple>
+            <q-item :active="$route.name.includes('budget')" clickable v-ripple to="/">
               <q-item-section avatar>
                 <q-icon name="account_balance_wallet" />
               </q-item-section>
@@ -16,7 +17,7 @@
               </q-item-section>
             </q-item>
 
-            <q-item active clickable v-ripple>
+            <q-item :active="$route.name == 'starred'" clickable v-ripple to="/starred">
               <q-item-section avatar>
                 <q-icon name="star" />
               </q-item-section>
@@ -26,7 +27,7 @@
               </q-item-section>
             </q-item>
 
-            <q-item clickable v-ripple>
+            <q-item :active="$route.name == 'settings'" clickable v-ripple to="settings">
               <q-item-section avatar>
                 <q-icon name="settings" />
               </q-item-section>
@@ -36,7 +37,7 @@
               </q-item-section>
             </q-item>
 
-            <q-item clickable v-ripple>
+            <q-item>
               <q-item-section avatar>
                 <q-icon name="account_circle" />
               </q-item-section>
@@ -50,7 +51,11 @@
       </q-drawer>
 
       <q-page-container>
-        <router-view />
+        <router-view v-slot="{ Component }">
+          <keep-alive>
+            <component :is="Component" />
+          </keep-alive>
+        </router-view>
       </q-page-container>
 
       <q-footer elevated class="lt-sm">
@@ -60,13 +65,22 @@
   </div>
 </template>
 
+
 <script setup>
-import { useQuasar } from 'quasar';
+
 import PageFooter from 'src/components/PageFooter.vue';
-import { computed } from 'vue';
+
+import { ref, watch } from 'vue'
+import { useQuasar } from 'quasar'
 
 const $q = useQuasar()
-const drawer = computed(() => $q.screen.gt.xs)
+const drawer = ref($q.screen.width >= 600)
+
+watch(() => $q.screen.width, (width) => {
+  drawer.value = width >= 600
+})
+
+
 </script>
 
 <style lang="sass" scoped>

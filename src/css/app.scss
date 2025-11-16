@@ -1,11 +1,19 @@
 // app global css in SCSS form
 
+.absolute-full {
+  right: 0 !important;
+}
 
-// @media all and (min-width: 586px){
-//     .layout-footer{
-//         display: none;
-//     }
-//     .budget{
-//         display: block;
-//     }
-// }
+.inhrit-height {
+  min-height: inherit;
+}
+
+.gutter-container {
+  min-height: inherit;
+  border: 1px solid green;
+}
+
+
+.q-item--dense {
+  padding: 0;
+}
