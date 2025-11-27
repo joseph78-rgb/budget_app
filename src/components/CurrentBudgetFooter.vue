@@ -9,28 +9,30 @@
     </div>
     <q-separator :inset="false" />
     <div>
-        <q-splitter v-model="splitterModel">
-
+        <q-splitter v-model="splitterModel" :limits="[50, 60]">
             <template v-slot:before>
-                <div class="row q-pt-sm q-px-md" style="line-height: 0;">
-                    <div class="col text-grey-7">
-                        <p>Income</p>
-                        <p>Expenses</p>
-                        <p>Paid</p>
+                <div class="row q-pt-sm q-px-md" style="line-height: 18px;">
+                    <div class="col text-grey-7 column justify-around no-wrap" style="overflow: hidden;">
+                        <span class="text-bold col">Income</span>
+                        <span class="text-bold col">Expenses</span>
+                        <span class="text-bold col">Paid</span>
                     </div>
-                    <div class="col self-end">
-                        <p class="text-bold text-positive">+ Ksh 3000</p>
-                        <p class="text-bold text-negative">+ Ksh 50000</p>
-                        <p class="text-bold text-grey-7">- Ksh 25000</p>
+                    <div class="col self-end column justify-around no-wrap">
+                        <span class="text-bold text-positive col">+ Ksh {{ nf.format(getTotalIncome) }}</span>
+                        <span class="text-bold text-negative col">- Ksh {{ nf.format(Math.abs(getTotalExpense))
+                            }}</span>
+                        <span class="text-bold text-grey-7 col"> Ksh 25000</span>
                     </div>
                 </div>
             </template>
 
             <template v-slot:after>
-                <div>
-                    <div class="text-grey-7 text-bold">Balance</div>
-                    <div class="text-h5 text-bold text-positive">+ Ksh 500000</div>
-                </div>
+                <div class="column items-end q-pr-md">
+                    <div class="text-grey-7 text-bold row">Balance</div>
+                    <div class="text-h5 text-bold row" :class="getBudgetTotals < 0 ? 'text-negative' : 'text-positive'">
+                        {{
+                            getBudgetTotals < 0 ? '-' : '+' }} Ksh {{ nf.format(Math.abs(getBudgetTotals)) }}</div>
+                    </div>
             </template>
 
         </q-splitter>
@@ -38,7 +40,14 @@
 </template>
 
 <script setup>
+import { useBudgetStore } from 'src/stores/budget-store';
+import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
 
-const splitterModel = ref(50)
+const budgetStore = useBudgetStore()
+const { getTotalIncome, getTotalExpense, getBudgetTotals } = storeToRefs(budgetStore)
+
+const splitterModel = ref(55)
+
+const nf = Intl.NumberFormat()
 </script>

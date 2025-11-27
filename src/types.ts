@@ -1,0 +1,3 @@
+type names = {
+    name?: string
+}

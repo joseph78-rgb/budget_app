@@ -8,17 +8,25 @@
                         Settings
                     </q-toolbar-title>
 
-                    <q-btn dense flat round icon="menu" @click="rightDrawerOpen = !rightDrawerOpen" />
                 </q-toolbar>
             </q-header>
 
-            <q-drawer show-if-above v-model="rightDrawerOpen" side="right" bordered>
+            <q-drawer :breakpoint="500" :width="200" persistent show-if-above side="left" bordered>
                 <!-- drawer content -->
+                <q-list bordered>
+                    <q-item clickable v-ripple v-for="{ name, icon } in actions" :key="name">
+                        <q-item-section avatar>
+                            <q-icon color="primary" :name="icon" />
+                        </q-item-section>
+
+                        <q-item-section>{{ name }}</q-item-section>
+                    </q-item>
+                </q-list>
             </q-drawer>
 
             <q-page-container class="bg-grey-4">
                 <q-page>
-                    <p>Starred page</p>
+
                 </q-page>
             </q-page-container>
 
@@ -28,17 +36,85 @@
 
 <script setup>
 import { useQuasar } from 'quasar';
-import { ref } from 'vue';
+
 
 const q = useQuasar()
 
-const rightDrawerOpen = ref(false)
+const actions = [
+    {
+        name: 'Account',
+        icon: 'account_circle'
+    },
+    {
+        name: 'Appearance',
+        icon: 'far fa-image'
+    },
+    {
+        name: 'Dates',
+        icon: 'date_range'
+    },
+    {
+        name: 'Budget Options',
+        icon: 'fa fa-tasks'
+    },
+    {
+        name: 'Security',
+        icon: 'security'
+    },
+    {
+        name: 'Help',
+        icon: 'fa fa-question'
+    },
+    {
+        name: 'Social',
+        icon: 'fas fa-user-friends'
+    }
+]
+
 </script>
 
-<style scoped lang="scss">
+<style scoped lang="css">
+p {
+    line-height: 0;
+}
+
+.inp:hover {
+    cursor: pointer;
+}
+
+.inp {
+    user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+}
+
+.elem {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+div.swipe {
+    transform: translateX(200px);
+}
+
+input:hover {
+    cursor: pointer;
+}
+
 .layouts {
+    max-width: 800px;
     box-sizing: border-box;
-    min-height: calc(100vh - 40px);
+    min-height: 94vh;
     border-radius: 10px;
+}
+
+@media screen and (max-width: 599px) {
+    .layouts {
+        min-height: calc(100vh - 73px);
+        border-radius: 0px;
+    }
+
+    .q-page {
+        padding: 0;
+    }
 }
 </style>

@@ -1,23 +1,19 @@
 <template>
     <q-list v-if="selectedBudget.length" bordered separator>
-        <q-item dense v-for="budget in selectedBudget" :key="budget.id">
+        <q-item dense v-for="budget in selectedBudget" :key="budget.id" draggable="true"
+            @dragstart="e => e.dataTransfer?.setDragImage(e.target, 0, 0)" @dragend="dragging = false">
             <q-item-section class="relative-position">
                 <div class="full-width bg-white row items-center items no-select"
-                    style="z-index: 10; border-right: solid grey 1px;" v-touch-swipe.mouse.right.left="handleSwipe"
-                    :data-id="budget.id">
+                    :class="[{ 'slide': select?.swipedElement == budget.id }, dragging]"
+                    style="z-index: 10; border-right: solid grey 1px;"
+                    v-touch-pan.horizontal.prevent.mouse.capture="e => handlePan(e, budget.id)">
                     <div class="col-5" style="flex-grow: 3;">
-                        <b class="text-positive q-ml-md">{{ budget.name }}</b>
-                        <q-popup-edit v-model="budget.name" auto-save v-slot="scope">
-                            <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
-                        </q-popup-edit>
+                        <editable-text :class="budget.amount < 0 ? 'text-negative' : 'text-positive'"
+                            v-model:input="budget.name" v-model:select="select" :id="budget.id" />
                     </div>
                     <div class="col-4" style="flex-grow: 3;">
-                        <b :class="budget.type === 'income' ? 'text-positive' : 'text-negative'" @touchstart.stop
-                            @mousedown.stop>
-                            {{ budget.type === 'expense' ? '-' : '+' }} Ksh {{ nf.format(budget.amout) }}</b>
-                        <q-popup-edit v-model="budget.amout" auto-save v-slot="scope">
-                            <q-input v-model="scope.value" dense autofocus counter @keyup.enter="scope.set" />
-                        </q-popup-edit>
+                        <editable-text :class="budget.amount < 0 ? 'text-negative' : 'text-positive'"
+                            v-model:input="budget.amount" v-model:select="select" :id="budget.id" />
                     </div>
                     <q-separator vertical :inset="false" />
                     <div style="flex-basis: 60px; flex-grow: 0;" class="q-pl-sm text-primary col">
@@ -27,7 +23,7 @@
                         </q-popup-edit>
                     </div>
                     <q-separator vertical :inset="false" />
-                    <div style="flex-basis: 25px; flex-grow: 1;" class="q-pa-none col" @touchstart.stop @mousedown.stop>
+                    <div style="flex-basis: 25px; flex-grow: 1;" class="q-pa-none col">
                         <q-btn flat dense color="primary" icon="more_vert" style="height: 1.5em;"></q-btn>
                     </div>
                 </div>
@@ -52,15 +48,18 @@
 </template>
 
 <script setup>
+import EditableText from './EditableText.vue';
 import { useFormatDate } from '../compossables/useFormatDate'
 import { useBudgetStore } from 'src/stores/budget-store';
 import { storeToRefs } from 'pinia';
+import { ref } from 'vue';
+
 
 const budgetStore = useBudgetStore()
 const { selectedBudget } = storeToRefs(budgetStore)
 
-const nf = Intl.NumberFormat()
-var lastTarget = null;
+const select = ref()
+const dragging = ref(false);
 
 const actionButtons = [
     {
@@ -82,44 +81,24 @@ const actionButtons = [
     },
     {
         name: 'Delete',
-        icon: 'o_delete'
+        icon: 'fas fa-trash-alt'
     }
 ]
 
-function handleSwipe({ evt, ...newInfo }) {
-    let target = null
-    let targetId = null
-
-    if ((targetId = evt.target.getAttribute('data-id')))
-        target = evt.target
-    else if ((targetId = evt.target.parentNode.getAttribute('data-id')))
-        target = evt.target.parentNode
-
-    if (!targetId) {
-        console.log('no targer ID')
-        return
+function handlePan({ ...newInfo }, key) {
+    if (!newInfo.isFinal) return
+    if (newInfo.direction == 'left') {
+        console.log(key)
+        select.value = {
+            swipedElement: key
+        }
+    } else {
+        select.value = null
     }
-
-    //avoids sliding the same direction twice
-    if (lastTarget?.direction == newInfo.direction && lastTarget?.targetId == targetId)
-        return
-
-    if (lastTarget?.targetId && lastTarget?.targetId != targetId)
-        lastTarget.target.classList.remove('slide')
-
-    if (newInfo.direction == 'left')
-        target.classList.add('slide')
-
-    if (newInfo.direction == 'right')
-        target.classList.remove('slide')
-
-    let targetInfo = { targetId, target, direction: newInfo.direction }
-
-    lastTarget = targetInfo
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .items {
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -128,9 +107,9 @@ function handleSwipe({ evt, ...newInfo }) {
     transform: translateX(-220px);
 }
 
-.no-select {
-    user-select: none;
-    -webkit-user-select: none;
-    -ms-user-select: none;
+.dragging {
+    opacity: 0.1;
+    background-color: white;
+    border: solid black 1px;
 }
 </style>

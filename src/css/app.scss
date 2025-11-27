@@ -17,3 +17,8 @@
 .q-item--dense {
   padding: 0;
 }
+
+.remove-vertical-scrolls *{
+  scrollbar-width: none; /* Firefox */
+}
+

@@ -1,5 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 export const useBudgetStore = defineStore('budget-store', () => {
 
@@ -14,80 +14,79 @@ export const useBudgetStore = defineStore('budget-store', () => {
             {
                 id: 1,
                 name: 'Salary',
-                amout: 50000,
-                type: 'income',
+                amount: 50000,
                 date: '2015-03-25'
             },
             {
                 id: 2,
                 name: 'Rent',
-                amout: 5000,
-                type: 'expense',
+                amount: -5000,
                 date: '2015-03-25'
             },
             {
                 id: 3,
                 name: 'Groceries',
-                amout: 3500,
-                type: 'expense',
+                amount: -3500,
                 date: '2015-03-25'
             },
             {
                 id: 4,
                 name: 'Bonus',
-                amout: 250,
-                type: 'income',
+                amount: 250,
                 date: '2015-03-25'
             },
             {
                 id: 5,
                 name: 'Transport',
-                amout: 2500,
-                type: 'expense',
+                amount: -2500,
                 date: '2015-03-25'
             }
         ]
     },
     {
         key: 2,
-        name: 'School Pocket Money',
+        name: 'School Pocket Money Up To 30th Dec',
         amount: 8000,
         budget: [
             {
                 id: 1,
                 name: 'Pocket Money',
-                amout: 500,
-                type: 'income',
+                amount: 500,
                 date: '2015-03-25'
             },
             {
                 id: 2,
                 name: 'Shopping',
-                amout: 200,
-                type: 'expense',
+                amount: -200,
                 date: '2015-03-25'
             },
             {
                 id: 3,
                 name: 'Snacks',
-                amout: 400,
-                type: 'expense',
+                amount: -400,
                 date: '2015-03-25'
             },
             {
                 id: 4,
                 name: 'Credit',
-                amout: 250,
-                type: 'income',
+                amount: 250,
                 date: '2015-03-25'
-            }
+            },
+
         ]
     },
     {
         key: 3,
         name: 'March',
         amount: 2264340,
-        budget: []
+        budget: [
+            {
+                id: 1,
+                name: 'Party',
+                amount: -2250,
+                date: '2015-03-25'
+            }
+        ]
     }])
 
     function selectBudget({ name, budget }) {
@@ -95,7 +94,33 @@ export const useBudgetStore = defineStore('budget-store', () => {
         selectedBudgetName.value = name
     }
 
+    const getABudgetTotals = (budget, type) => {
+        if (!budget) return
+        if (type)
+            budget = type == 'expense' ?
+                budget?.filter(item => item?.amount < 0) :
+                budget?.filter(item => item?.amount > -1)
+
+        return budget.reduce((total, item) => total + Number(item.amount), 0)
+    }
+
+    const getTotalIncome = computed(() => getABudgetTotals(selectedBudget.value, 'income') ?? 0)
+
+    const getTotalExpense = computed(() => getABudgetTotals(selectedBudget.value, 'expense') ?? 0)
+
+    const getBudgetTotals = computed(() => getTotalIncome.value + getTotalExpense.value)
+
+    const getBudgetsTotals = computed(
+        () => budgets.reduce((summation, item) => summation + item.budget
+            .reduce((sum, budget) => sum + Number(budget.amount),
+                0),
+            0))
     return {
+        getBudgetTotals,
+        getBudgetsTotals,
+        getTotalIncome,
+        getTotalExpense,
+        getABudgetTotals,
         selectBudget,
         selectedBudgetName,
         budgets,

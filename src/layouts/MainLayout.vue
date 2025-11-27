@@ -7,7 +7,8 @@
 
         <q-scroll-area class="fit">
           <q-list padding class="menu-list">
-            <q-item :active="$route.name.includes('budget')" clickable v-ripple to="/">
+            <q-item :active="$route.name.includes('budget')" clickable v-ripple
+              :to="{ name: routerStore.nestedBudgetRoute }">
               <q-item-section avatar>
                 <q-icon name="account_balance_wallet" />
               </q-item-section>
@@ -69,18 +70,17 @@
 <script setup>
 
 import PageFooter from 'src/components/PageFooter.vue';
-
+import { useRouterStore } from 'src/stores/router-store';
 import { ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 
+const routerStore = useRouterStore()
 const $q = useQuasar()
 const drawer = ref($q.screen.width >= 600)
 
 watch(() => $q.screen.width, (width) => {
   drawer.value = width >= 600
 })
-
-
 </script>
 
 <style lang="sass" scoped>
