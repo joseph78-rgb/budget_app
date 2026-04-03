@@ -28,7 +28,8 @@
               </q-item-section>
             </q-item>
 
-            <q-item :active="$route.name == 'settings'" clickable v-ripple to="settings">
+            <q-item :active="$route.name.includes('settings')" clickable v-ripple
+              :to="{ name: routerStore.nestedSettingsRoute }">
               <q-item-section avatar>
                 <q-icon name="settings" />
               </q-item-section>

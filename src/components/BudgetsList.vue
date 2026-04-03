@@ -16,7 +16,7 @@
                             :class="totals(i.budget) < 0 ? 'text-negative' : 'text-positive'"
                             style="text-overflow: ellipsis; overflow-x: hidden; white-space: nowrap;">
                             <b>{{ totals(i.budget) < 0 ? '-' : '+' }} Ksh {{ nf.format(Math.abs(totals(i.budget)))
-                            }}</b>
+                                    }}</b>
                         </p>
                         <q-separator vertical :inset="false" />
                         <q-btn flat icon="more_vert" color="primary" style="height: 1.5em;"></q-btn>

@@ -11,10 +11,11 @@
                 </q-toolbar>
             </q-header>
 
-            <q-drawer :breakpoint="500" :width="200" persistent show-if-above side="left" bordered>
+            <q-drawer :breakpoint="500" class="bg-grey-4" :width="200" persistent show-if-above side="left" bordered>
                 <!-- drawer content -->
                 <q-list bordered>
-                    <q-item clickable v-ripple v-for="{ name, icon } in actions" :key="name">
+                    <q-item clickable :active="$route.name == link" @click="navigate(link)" v-ripple
+                        v-for="{ name, icon, link } in actions" :key="name">
                         <q-item-section avatar>
                             <q-icon color="primary" :name="icon" />
                         </q-item-section>
@@ -24,10 +25,8 @@
                 </q-list>
             </q-drawer>
 
-            <q-page-container class="bg-grey-4">
-                <q-page>
-
-                </q-page>
+            <q-page-container>
+                <router-view />
             </q-page-container>
 
         </q-layout>
@@ -36,40 +35,52 @@
 
 <script setup>
 import { useQuasar } from 'quasar';
+import { useRouter } from 'vue-router';
+import { useRouterStore } from 'src/stores/router-store';
+import { storeToRefs } from 'pinia';
 
-
+const routerStore = useRouterStore()
+const { nestedSettingsRoute } = storeToRefs(routerStore)
+const router = useRouter()
 const q = useQuasar()
 
 const actions = [
     {
         name: 'Account',
-        icon: 'account_circle'
+        icon: 'account_circle',
+        link: 'account-settings'
     },
     {
         name: 'Appearance',
-        icon: 'far fa-image'
+        icon: 'far fa-image',
+        link: 'appearance-settings'
     },
     {
         name: 'Dates',
-        icon: 'date_range'
+        icon: 'date_range',
+        link: 'options-settings'
     },
     {
         name: 'Budget Options',
-        icon: 'fa fa-tasks'
+        icon: 'fa fa-tasks',
+        link: 'dates-settings'
     },
     {
         name: 'Security',
-        icon: 'security'
-    },
-    {
-        name: 'Help',
-        icon: 'fa fa-question'
+        icon: 'security',
+        link: 'security-settings'
     },
     {
         name: 'Social',
-        icon: 'fas fa-user-friends'
+        icon: 'fas fa-user-friends',
+        link: 'social-settings'
     }
 ]
+
+function navigate(link) {
+    nestedSettingsRoute.value = link
+    router.push({ name: link })
+}
 
 </script>
 
